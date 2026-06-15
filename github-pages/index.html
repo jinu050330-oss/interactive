@@ -1,0 +1,306 @@
+﻿ <!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Computing</title>
+  <style>
+    :root {
+      --header: #f9a19b;
+      --background: #f3e1e1;
+      --pink: #ee9293;
+      --blue: #7fa9d9;
+      --beige: #d7c3b9;
+      --yellow: #ffef00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--background);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .header {
+      position: fixed;
+      z-index: 20;
+      top: 0;
+      left: 0;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: clamp(48px, 8vw, 125px);
+      width: 100%;
+      height: 12vh;
+      min-height: 76px;
+      padding: 0 5%;
+      color: white;
+      background: var(--header);
+    }
+
+    .header a {
+      font-size: clamp(16px, 1.55vw, 25px);
+      font-weight: 400;
+    }
+
+    .brand {
+      justify-self: start;
+    }
+
+    .screen {
+      position: fixed;
+      inset: max(76px, 12vh) 0 0;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, #f4e2e2 0 76%, #e9edeb 100%);
+    }
+
+    .dot-grid {
+      position: absolute;
+      top: -5.5vw;
+      right: 3.4vw;
+      left: 5.1vw;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(70px, 1fr));
+      gap: clamp(32px, 3.15vw, 55px) clamp(34px, 4.25vw, 74px);
+    }
+
+    .dot {
+      width: 100%;
+      max-width: 136px;
+      aspect-ratio: 1;
+      justify-self: center;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+
+    .dot:nth-child(4n + 2),
+    .dot:nth-child(4n + 8) {
+      background: linear-gradient(135deg, var(--pink) 20%, #c68fa7 54%, var(--blue) 100%);
+    }
+
+    .dot:nth-child(7n + 1),
+    .dot:nth-child(7n + 5),
+    .dot:nth-child(9n + 3) {
+      background: linear-gradient(135deg, #c9c8bd 8%, var(--beige) 58%, var(--pink) 100%);
+    }
+
+    .lines {
+      position: absolute;
+      inset: 4.5% 0 0;
+      pointer-events: none;
+    }
+
+    .line {
+      position: absolute;
+      width: 1px;
+      background: var(--yellow);
+    }
+
+    .line:nth-child(1) { top: 0; bottom: 24%; left: 5.1%; }
+    .line:nth-child(2) { top: 4%; bottom: 13%; left: 26.3%; }
+    .line:nth-child(3) { top: 26%; bottom: 0; left: 17.4%; }
+    .line:nth-child(4) { top: 0; bottom: 30%; left: 41.4%; }
+    .line:nth-child(5) { top: 60%; bottom: 0; left: 28.8%; }
+    .line:nth-child(6) { top: 28%; bottom: 1%; left: 56.3%; }
+
+    .menu-panel {
+      position: fixed;
+      z-index: 100;
+      inset: max(76px, 12vh) 0 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-content: center;
+      visibility: hidden;
+      padding: 4vw 5%;
+      color: #fff;
+      background: rgba(238, 146, 147, .97);
+      opacity: 0;
+      transition: opacity .2s ease, visibility .2s;
+    }
+
+    .menu-panel:target {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .menu-panel a {
+      display: flex;
+      align-items: flex-end;
+      min-height: 115px;
+      padding: 14px 10px;
+      border-top: 1px solid rgba(255,255,255,.65);
+      font-size: clamp(18px, 2.1vw, 34px);
+      transition: color .2s, background .2s;
+    }
+
+    .menu-panel a:hover {
+      color: #e97f81;
+      background: #fff;
+    }
+
+    .menu-panel small {
+      margin-right: 12px;
+      font-size: 10px;
+    }
+
+    .menu-panel .close {
+      position: absolute;
+      top: 24px;
+      right: 5%;
+      min-height: auto;
+      padding: 5px 0;
+      border: 0;
+      border-bottom: 1px solid currentColor;
+      font-size: 16px;
+    }
+
+    .about-panel {
+      position: fixed;
+      z-index: 100;
+      inset: max(76px, 12vh) 0 0;
+      display: flex;
+      align-items: flex-end;
+      visibility: hidden;
+      padding: 6%;
+      color: white;
+      background: #7fa9d9;
+      opacity: 0;
+      transition: opacity .2s ease, visibility .2s;
+    }
+
+    .about-panel:target {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .about-panel p {
+      max-width: 1000px;
+      margin: 0;
+      font-size: clamp(35px, 6vw, 96px);
+      line-height: .98;
+      letter-spacing: -.055em;
+    }
+
+    .about-panel .close {
+      position: absolute;
+      top: 24px;
+      right: 5%;
+      padding-bottom: 5px;
+      border-bottom: 1px solid currentColor;
+      font-size: 16px;
+    }
+
+    @media (max-width: 800px) {
+      .header {
+        grid-template-columns: 1fr auto auto;
+        gap: 20px;
+        padding: 0 20px;
+      }
+
+      .header a {
+        font-size: 15px;
+      }
+
+      .dot-grid {
+        top: -35px;
+        right: 20px;
+        left: 20px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px 24px;
+      }
+
+      .dot {
+        max-width: 120px;
+      }
+
+      .dot:nth-child(n + 25) {
+        display: none;
+      }
+
+      .menu-panel {
+        grid-template-columns: repeat(2, 1fr);
+        align-content: start;
+        overflow-y: auto;
+        padding-top: 75px;
+      }
+
+      .menu-panel a {
+        min-height: 85px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand {
+        max-width: 145px;
+      }
+
+      .dot-grid {
+        gap: 24px 18px;
+      }
+
+      .menu-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#">INTERACTIVE COMPUTING</a>
+    <a href="#menu">Menu</a>
+    <a href="#about">About us</a>
+  </header>
+
+  <main class="screen" aria-label="Interactive computing home screen">
+    <div class="dot-grid" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="lines" aria-hidden="true">
+      <span class="line"></span><span class="line"></span><span class="line"></span>
+      <span class="line"></span><span class="line"></span><span class="line"></span>
+    </div>
+  </main>
+
+  <nav class="menu-panel" id="menu" aria-label="Project menu">
+    <a class="close" href="#">Close</a>
+    <a href="projects/01/index.html" target="_blank"><small>01</small>Abstract Composition</a>
+    <a href="projects/02/index.html" target="_blank"><small>02</small>Four Studies</a>
+    <a href="projects/03/index.html" target="_blank"><small>03</small>Rotating Fields</a>
+    <a href="projects/04/index.html" target="_blank"><small>04</small>Orbit Pattern</a>
+    <a href="projects/05/index.html" target="_blank"><small>05</small>Color Proximity</a>
+    <a href="projects/06/index.html" target="_blank"><small>06</small>Growing Vines</a>
+    <a href="projects/07/index.html" target="_blank"><small>07</small>Image Assembly</a>
+    <a href="projects/08/index.html" target="_blank"><small>08</small>Motion Ripple</a>
+    <a href="projects/09/index.html" target="_blank"><small>09</small>Type Particles</a>
+    <a href="projects/10/index.html" target="_blank"><small>10</small>Noise Textile</a>
+    <a href="projects/11/index.html" target="_blank"><small>11</small>Digital Collage</a>
+    <a href="projects/12/index.html" target="_blank"><small>12</small>Punch Dodge</a>
+    <a href="projects/13/index.html" target="_blank"><small>13</small>Geometric Composition</a>
+  </nav>
+
+  <section class="about-panel" id="about">
+    <a class="close" href="#">Close</a>
+    <p>We experiment with new images and movements through code and interaction.</p>
+  </section>
+</body>
+</html>
